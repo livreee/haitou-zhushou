@@ -5,6 +5,8 @@
 !/README.md
 !/SKILL.md
 !/skill-dependencies.json
+!/agents/
+!/agents/openai.yaml
 !/assets/
 !/assets/config.template.json
 !/references/
