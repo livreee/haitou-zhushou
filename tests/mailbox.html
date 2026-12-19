@@ -1,0 +1,95 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- In-memory Exmail fixture. The test intercepts every browser request. -->
+<button id="folder_4" onclick="list()">草稿箱</button>
+<button id="composebtn" onclick="compose()">写信</button>
+<iframe id="mainFrame" name="mainFrame" width="920" height="680"></iframe>
+<script>
+const main = () => document.getElementById("mainFrame").contentDocument;
+const drafts = () => JSON.parse(localStorage.getItem("drafts") || "[]");
+const mode = () => localStorage.getItem("mode");
+function list() {
+  const doc = main();
+  doc.body.innerHTML = "<h1>草稿箱</h1>";
+  if (mode() === "paged") doc.body.innerHTML += "<a>下一页</a>";
+  if (drafts().length === 0) doc.body.innerHTML += "<div>暂无邮件</div>";
+  for (const draft of drafts()) {
+    const row = doc.createElement("input");
+    row.setAttribute("sh", draft.to);
+    row.name = "mailid";
+    row.value = draft.id;
+    doc.body.append(row);
+  }
+}
+function getTop() {
+  return {RD: (_, id) => compose(drafts().find(row => row.id === id))};
+}
+function compose(draft) {
+  const doc = main();
+  const find = sel => doc.querySelector(sel);
+  doc.body.innerHTML = [
+    '<input id="subject"><a id="aCC">抄送</a>',
+    '<iframe name="QMEditorIfrmEditArea"></iframe>',
+    '<input type="file" name="UploadFile" multiple>',
+    '<button name="sendbtn">发送</button><input type="button" name="savebtn" value="保存">'
+  ].join("");
+  const editor = find("iframe").contentDocument.body;
+  editor.contentEditable = "true";
+  function tag(kind, addr) {
+    const span = doc.createElement("span");
+    span.className = "addr_base";
+    span.setAttribute("addr", addr);
+    span.textContent = addr;
+    find("#" + kind + "AreaCtrl").append(span);
+  }
+  for (const kind of ["to", "cc", "bcc"]) {
+    const box = doc.createElement("div");
+    box.id = kind + "AreaCtrl";
+    box.innerHTML = '<div class="addr_text"><input></div>';
+    doc.body.append(box);
+    box.querySelector("input").addEventListener("keydown", e => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      tag(kind, mode() === "wrong-" + kind ? "other@example.org" : e.target.value);
+      if (mode() === "extra") tag("bcc", "other@example.org");
+      if (mode() === "subject") find("#subject").value += "!";
+      if (mode() === "phone") editor.innerText = "missing";
+      e.target.value = "";
+    });
+  }
+  function attachment(name) {
+    const el = doc.createElement("input");
+    el.name = "mailattach";
+    el.type = "hidden";
+    el.value = "id|" + name;
+    doc.body.append(el);
+  }
+  if (draft) {
+    find("#subject").value = draft.subject;
+    editor.innerHTML = draft.html;
+    tag("to", draft.to);
+    if (draft.cc) tag("cc", draft.cc);
+    draft.files.forEach(attachment);
+    return;
+  }
+  find("input[type=file]").onchange = e => {
+    const names = Array.from(e.target.files, f => f.name);
+    setTimeout(() => names.forEach(name => attachment(mode() === "rename" ? name + ".bak" : name)), 45);
+  };
+  find("[name=sendbtn]").onclick = () => localStorage.setItem("sent", "1");
+  find("[name=savebtn]").onclick = () => {
+    localStorage.setItem("clicks", String(Number(localStorage.getItem("clicks")) + 1));
+    if (mode() === "not-saved") return;
+    const saved = drafts();
+    saved.push({
+      id: String(saved.length + 1),
+      subject: find("#subject").value + (mode() === "altered" ? "!" : ""),
+      to: find("#toAreaCtrl .addr_base").getAttribute("addr"),
+      cc: find("#ccAreaCtrl .addr_base")?.getAttribute("addr"),
+      html: editor.innerHTML,
+      files: Array.from(doc.querySelectorAll("[name=mailattach]"), e => e.value.split("|").pop())
+    });
+    localStorage.setItem("drafts", JSON.stringify(saved));
+  };
+}
+</script>

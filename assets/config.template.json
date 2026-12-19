@@ -1,0 +1,35 @@
+{
+  "_readme": "请将模板复制到仓库外。路径相对于配置文件。填写本人电话并同步更新落款，替换示例地址、主题和正文。未确认的附件不要写入 attach_materials。",
+  "proxy": "",
+  "state_file": "private/mail_state.json",
+  "resume_pdf": "简历.pdf",
+  "own_report_pdf": "",
+  "pack_root": "投递包",
+  "sender_phone": "",
+  "jobs": [
+    {
+      "key": "J01",
+      "folder": "J01_公司_岗位",
+      "label": "公司-岗位",
+      "to": "hr@example.com",
+      "cc": "",
+      "subject": "姓名+学校+专业+岗位+到岗+时长",
+      "paras": [
+        "尊敬的招聘负责人：",
+        "您好！我是……（说明投递意向和真实年级）。",
+        "（用一段具体经历说明与岗位的匹配度）。",
+        "（说明到岗时间、每周天数和实习时长）。",
+        "此致",
+        "敬礼！",
+        "姓名",
+        "电话：请填本人电话"
+      ],
+      "attach_report": false,
+      "github_link": "",
+      "suggested_materials": [],
+      "attach_materials": [],
+      "naming_note": "JD 指定格式或通用格式"
+    }
+  ],
+  "no_email_jobs": []
+}

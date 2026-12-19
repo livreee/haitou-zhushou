@@ -1,0 +1,318 @@
+{
+  "schema_version": "1",
+  "capabilities": [
+    "write_drafts",
+    "verify_drafts",
+    "login_mailbox",
+    "build_packages"
+  ],
+  "dependencies": [
+    {
+      "id": "python-runtime",
+      "type": "runtime",
+      "required": true,
+      "auth_type": "none",
+      "capabilities": [
+        "write_drafts",
+        "verify_drafts",
+        "login_mailbox",
+        "build_packages"
+      ],
+      "checks": [
+        {
+          "id": "python_version",
+          "type": "python",
+          "required": true,
+          "min_version": "3.10"
+        }
+      ],
+      "setup": {
+        "official_home_url": "https://www.python.org/",
+        "official_docs_url": "https://docs.python.org/3/",
+        "download_url": "https://www.python.org/downloads/",
+        "steps": [
+          "安装 Python 3.10 或更高版本，安装时勾选 Add Python to PATH。",
+          "验证：终端运行 python --version，确认输出 3.10 及以上。"
+        ],
+        "verify": "python --version 显示 3.10 或更高版本。",
+        "security": "仅从官方站点下载安装包；不为脚本授予管理员权限；不为浏览器内核关闭沙箱。",
+        "verified_at": "2026-12-19",
+        "applies_to_version": "1.1.1"
+      },
+      "degradation": [
+        {
+          "capability": "write_drafts",
+          "trigger": "Python 低于 3.10",
+          "fallback": "停止写入，输出缺失的 Runtime 组件和安装命令，不生成任何草稿。",
+          "user_input": "用户自行安装后重试。",
+          "limitations": "无法写入草稿，不产生半成品。",
+          "evidence_label": "部分验证",
+          "recovery": "按 setup.steps 配置 Python。",
+          "stop_condition": "Runtime 未就绪时不得继续写草稿。"
+        },
+        {
+          "capability": "verify_drafts",
+          "trigger": "Python 低于 3.10",
+          "fallback": "跳过核验并明确标注未完成运行验证。",
+          "user_input": "用户安装后重试核验。",
+          "limitations": "无法给出草稿核验结论。",
+          "evidence_label": "部分验证",
+          "recovery": "按 setup.steps 配置 Python。",
+          "stop_condition": "不得在无 Runtime 时宣称核验通过。"
+        },
+        {
+          "capability": "login_mailbox",
+          "trigger": "Python 低于 3.10",
+          "fallback": "不生成二维码，提示先安装 Runtime。",
+          "user_input": "用户安装后重试。",
+          "limitations": "无法扫码登录。",
+          "evidence_label": "部分验证",
+          "recovery": "按 setup.steps 配置 Python。",
+          "stop_condition": "Runtime 未就绪时不得进入登录流程。"
+        },
+        {
+          "capability": "build_packages",
+          "trigger": "Python 不可用",
+          "fallback": "不生成投递包，输出安装提示。",
+          "user_input": "用户安装后重试。",
+          "limitations": "无法生成投递包文件。",
+          "evidence_label": "部分验证",
+          "recovery": "安装后重新运行生成脚本。",
+          "stop_condition": "Runtime 未就绪时不得生成投递包。"
+        }
+      ]
+    },
+    {
+      "id": "playwright-chromium",
+      "type": "runtime",
+      "required": true,
+      "auth_type": "none",
+      "capabilities": [
+        "write_drafts",
+        "verify_drafts",
+        "login_mailbox"
+      ],
+      "checks": [
+        {
+          "id": "playwright_chromium",
+          "type": "browser",
+          "required": true
+        }
+      ],
+      "setup": {
+        "official_home_url": "https://playwright.dev/python/",
+        "official_docs_url": "https://playwright.dev/python/docs/intro",
+        "steps": [
+          "python -m pip install playwright",
+          "python -m playwright install chromium"
+        ],
+        "verify": "用相同 Python 运行环境检查，确认 Playwright 和对应 Chromium 可用。",
+        "security": "使用官方安装包和浏览器沙箱。",
+        "verified_at": "2026-12-19",
+        "applies_to_version": "1.1.1"
+      },
+      "degradation": [
+        {
+          "capability": "write_drafts",
+          "trigger": "Playwright 或对应 Chromium 不可用",
+          "fallback": "停止写入，输出缺失的 Runtime 组件和安装命令，不生成任何草稿。",
+          "user_input": "用户自行安装后重试。",
+          "limitations": "无法写入草稿，不产生半成品。",
+          "evidence_label": "部分验证",
+          "recovery": "按 setup.steps 安装 Playwright 和 Chromium。",
+          "stop_condition": "Runtime 未就绪时不得继续写草稿。"
+        },
+        {
+          "capability": "verify_drafts",
+          "trigger": "Playwright 或对应 Chromium 不可用",
+          "fallback": "跳过核验并明确标注未完成运行验证。",
+          "user_input": "用户安装后重试核验。",
+          "limitations": "无法给出草稿核验结论。",
+          "evidence_label": "部分验证",
+          "recovery": "按 setup.steps 安装 Playwright 和 Chromium。",
+          "stop_condition": "不得在无 Runtime 时宣称核验通过。"
+        },
+        {
+          "capability": "login_mailbox",
+          "trigger": "Playwright 或对应 Chromium 不可用",
+          "fallback": "不生成二维码，提示先安装 Runtime。",
+          "user_input": "用户安装后重试。",
+          "limitations": "无法扫码登录。",
+          "evidence_label": "部分验证",
+          "recovery": "按 setup.steps 安装 Playwright 和 Chromium。",
+          "stop_condition": "Runtime 未就绪时不得进入登录流程。"
+        }
+      ]
+    },
+    {
+      "id": "enterprise-mail-account",
+      "type": "account",
+      "required": true,
+      "auth_type": "browser-login",
+      "capabilities": [
+        "write_drafts",
+        "verify_drafts"
+      ],
+      "checks": [
+        {
+          "id": "state_file",
+          "type": "file",
+          "required": true,
+          "path": "${MAIL_STATE_FILE}"
+        },
+        {
+          "id": "session_auth",
+          "type": "auth_probe",
+          "required": true,
+          "target": "exmail.qq.com"
+        }
+      ],
+      "setup": {
+        "official_home_url": "https://exmail.qq.com/",
+        "official_docs_url": "https://exmail.qq.com/",
+        "login_url": "https://exmail.qq.com/cgi-bin/loginpage",
+        "console_path": [
+          "浏览器打开登录页",
+          "用微信或企业微信扫码授权"
+        ],
+        "credential_storage": "会话和登录后的私有地址保存在本机受保护的 JSON 中。禁止上传、分享或写入项目配置。",
+        "steps": [
+          "在配置文件指定 state_file，或使用 MAIL_STATE_FILE。",
+          "运行 python scripts/login_mail.py --config config.json 后在本机浏览器扫码。",
+          "用 login_mail.py --check 输出脱敏检查结果，再传给环境检查的 --probe-results。"
+        ],
+        "verify": "环境检查 session_auth 返回 status=ready，且 reason_code=ok。",
+        "rotate_or_revoke": "过期时在本机扫码更新。需要撤销时在邮箱的账号安全设置中管理已登录设备。",
+        "security": "二维码与登录态属于敏感凭据，仅本地保存；不在对话中粘贴 Cookie；不分享 state 文件；文件权限设为仅当前用户可读。",
+        "verified_at": "2026-12-19",
+        "applies_to_version": "1.1.1"
+      },
+      "degradation": [
+        {
+          "capability": "write_drafts",
+          "trigger": "登录态在写入过程中过期",
+          "fallback": "停止写入。邮箱可能已经自动保存，先检查草稿箱。",
+          "user_input": "用户重新扫码登录。",
+          "limitations": "本批草稿可能只写入一部分，需重新登录后补齐。",
+          "evidence_label": "部分验证",
+          "recovery": "重新登录，核对已有草稿再补齐。",
+          "stop_condition": "收件人标签核验不通过时不得保存。"
+        },
+        {
+          "capability": "verify_drafts",
+          "trigger": "登录态失效导致草稿打不开",
+          "fallback": "该封标记 VERIFY_FAIL，其余继续，给出未完成核验清单。",
+          "user_input": "用户重新扫码登录。",
+          "limitations": "部分草稿未核验，不给整体通过结论。",
+          "evidence_label": "部分验证",
+          "recovery": "重新登录后重跑核验脚本。",
+          "stop_condition": "不得在登录失效时宣称核验通过。"
+        }
+      ]
+    },
+    {
+      "id": "network-proxy",
+      "type": "network",
+      "required": false,
+      "auth_type": "none",
+      "capabilities": [
+        "write_drafts",
+        "verify_drafts",
+        "login_mailbox"
+      ],
+      "checks": [
+        {
+          "id": "proxy_env",
+          "type": "env",
+          "required": false,
+          "name": "MAIL_PROXY"
+        }
+      ],
+      "setup": {
+        "official_home_url": "https://exmail.qq.com/",
+        "official_docs_url": "https://exmail.qq.com/",
+        "steps": [
+          "可选设置 MAIL_PROXY 或在本地配置 proxy，不设则直连。"
+        ],
+        "verify": "设置后可正常打开 https://exmail.qq.com/ 登录页。",
+        "security": "代理地址仅本地使用；不把代理凭据写进脚本或对话。",
+        "verified_at": "2026-12-19",
+        "applies_to_version": "1.1.1"
+      },
+      "degradation": [
+        {
+          "capability": "write_drafts",
+          "trigger": "未设置代理且直连超时",
+          "fallback": "脚本报连接超时，提示设置 MAIL_PROXY 后重试。",
+          "user_input": "用户提供可用的代理地址或修复网络。",
+          "limitations": "无法连接邮箱，不写草稿。",
+          "evidence_label": "部分验证",
+          "recovery": "设置 MAIL_PROXY 或恢复直连后重试。",
+          "stop_condition": "连接不可达时不得反复重试超过有限次数。"
+        },
+        {
+          "capability": "verify_drafts",
+          "trigger": "未设置代理且直连超时",
+          "fallback": "标记核验未完成，输出网络提示。",
+          "user_input": "用户提供代理或修复网络。",
+          "limitations": "无法核验草稿。",
+          "evidence_label": "部分验证",
+          "recovery": "恢复网络后重跑核验。",
+          "stop_condition": "连接不可达时不得宣称核验通过。"
+        },
+        {
+          "capability": "login_mailbox",
+          "trigger": "未设置代理且直连超时",
+          "fallback": "检查网络或代理后重新登录。",
+          "user_input": "用户提供代理或修复网络。",
+          "limitations": "无法打开登录页。",
+          "evidence_label": "部分验证",
+          "recovery": "恢复网络后重跑登录脚本。",
+          "stop_condition": "连接不可达时不得进入登录等待。"
+        }
+      ]
+    }
+  ],
+  "functional_degradations": [
+    {
+      "capability": "write_drafts",
+      "trigger": " Runtime、登录态或网络任一不可用，或收件人标签核验不通过",
+      "fallback": "停止本批操作，核对可能存在的自动保存草稿。",
+      "user_input": "用户按提示修复 Runtime、登录或网络后重试。",
+      "limitations": "本批草稿未写入或部分写入，需去重后补齐。",
+      "evidence_label": "部分验证",
+      "recovery": "修正后重新核对草稿，跳过已存在的收件人。",
+      "stop_condition": "关键核验字段为假或登录过期时不得保存。"
+    },
+    {
+      "capability": "verify_drafts",
+      "trigger": "登录态失效、网络不可达或草稿打不开",
+      "fallback": "逐封标记失败，给出未完成清单，不给整体通过结论。",
+      "user_input": "用户修复登录或网络后重试。",
+      "limitations": "核验不完整。",
+      "evidence_label": "部分验证",
+      "recovery": "修复后重跑核验脚本。",
+      "stop_condition": "不得在核验失败时宣称通过或已发送。"
+    },
+    {
+      "capability": "login_mailbox",
+      "trigger": "登录页打不开或扫码超时",
+      "fallback": "报告登录失败或超时，保留原有登录态。",
+      "user_input": "用户重新扫码或提供代理。",
+      "limitations": "无法获得有效登录态。",
+      "evidence_label": "部分验证",
+      "recovery": "重新运行 login_mail.py。",
+      "stop_condition": "超时后不得继续等待或写草稿。"
+    },
+    {
+      "capability": "build_packages",
+      "trigger": "简历 PDF 或本人报告 PDF 缺失",
+      "fallback": "跳过对应岗位并列出缺失文件，其余岗位继续生成。",
+      "user_input": "用户提供正确的 PDF 路径。",
+      "limitations": "缺文件的岗位没有投递包。",
+      "evidence_label": "部分验证",
+      "recovery": "补齐文件后重跑生成脚本。",
+      "stop_condition": "简历 PDF 全部缺失时不得声称生成成功。"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Only source, public examples and documentation belong in this repository.
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/SKILL.md
+!/skill-dependencies.json
+!/assets/
+!/assets/config.template.json
+!/references/
+!/references/*.md
+!/scripts/
+!/scripts/*.py
+!/tests/
+!/tests/test_*.py
+!/tests/mailbox.html
