@@ -8,17 +8,30 @@
 const main = () => document.getElementById("mainFrame").contentDocument;
 const drafts = () => JSON.parse(localStorage.getItem("drafts") || "[]");
 const mode = () => localStorage.getItem("mode");
-function list() {
+function list(number=1) {
   const doc = main();
-  doc.body.innerHTML = "<h1>草稿箱</h1>";
-  if (mode() === "paged") doc.body.innerHTML += "<a>下一页</a>";
+  const pageSize = mode() === "pages" ? 2 : Math.max(drafts().length,1);
+  const pages = Math.max(1,Math.ceil(drafts().length/pageSize));
+  doc.body.innerHTML = '<h1 class="txt_title">草稿箱(共 '+drafts().length+' 封)</h1><div>'+number+'/'+pages+' 页</div>';
+  const head=doc.createElement("input");
+  head.name="mailid";
+  doc.body.append(head);
+  if(number<pages){
+    const next=doc.createElement("a");
+    next.id="nextpage";
+    next.textContent="下一页";
+    next.onclick=()=>list(number+1);
+    doc.body.append(next);
+  }
+  if (mode() === "paged") doc.body.innerHTML = "<h1>草稿箱</h1><a>下一页</a>";
   if (drafts().length === 0) doc.body.innerHTML += "<div>暂无邮件</div>";
-  for (const draft of drafts()) {
+  for (const draft of drafts().slice((number-1)*pageSize,number*pageSize)) {
     const row = doc.createElement("input");
     row.setAttribute("sh", draft.to);
     row.name = "mailid";
     row.value = draft.id;
-    doc.body.append(row);
+    if(mode()==="slow") setTimeout(()=>doc.body.append(row),600);
+    else doc.body.append(row);
   }
 }
 function getTop() {
@@ -58,6 +71,15 @@ function compose(draft) {
     });
   }
   function attachment(name) {
+    if(mode()==="upload" && !draft) {
+      const block=doc.createElement("div");
+      block.id="filecell";
+      block.innerHTML='<div class="attsep"><input type="hidden"><span></span></div>';
+      block.querySelector('input').setAttribute('filename',name);
+      block.querySelector('span').textContent=name;
+      doc.body.append(block);
+      return;
+    }
     const el = doc.createElement("input");
     el.name = "mailattach";
     el.type = "hidden";
@@ -66,11 +88,12 @@ function compose(draft) {
   }
   if (draft) {
     find("#subject").value = draft.subject;
-    editor.innerHTML = draft.html;
+    editor.innerHTML = draft.html+"<!--editor-->";
     tag("to", draft.to);
     if (draft.cc) tag("cc", draft.cc);
     draft.files.forEach(attachment);
-    return;
+    if(mode()==="rich") editor.querySelector('div').innerHTML='<b>'+editor.querySelector('div').innerText+'</b>';
+    if(mode()==="extra-save") find('[name=savebtn]').after(find('[name=savebtn]').cloneNode(true));
   }
   find("input[type=file]").onchange = e => {
     const names = Array.from(e.target.files, f => f.name);
@@ -81,13 +104,19 @@ function compose(draft) {
     localStorage.setItem("clicks", String(Number(localStorage.getItem("clicks")) + 1));
     if (mode() === "not-saved") return;
     const saved = drafts();
+    if(draft) {
+      saved.find(row=>row.id===draft.id).html=editor.innerHTML;
+      localStorage.setItem('drafts',JSON.stringify(saved));
+      return;
+    }
     saved.push({
       id: String(saved.length + 1),
       subject: find("#subject").value + (mode() === "altered" ? "!" : ""),
       to: find("#toAreaCtrl .addr_base").getAttribute("addr"),
       cc: find("#ccAreaCtrl .addr_base")?.getAttribute("addr"),
       html: editor.innerHTML,
-      files: Array.from(doc.querySelectorAll("[name=mailattach]"), e => e.value.split("|").pop())
+      files: Array.from(doc.querySelectorAll("[name=mailattach],input[filename]"),
+          e => e.getAttribute("filename") || e.value.split("|").pop())
     });
     localStorage.setItem("drafts", JSON.stringify(saved));
   };

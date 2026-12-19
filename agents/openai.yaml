@@ -1,3 +1,3 @@
 interface:
   display_name: "海投助手"
-  short_description: "按岗位写中文求职信、拟定邮件主题、整理附件，可选保存到腾讯企业邮箱草稿箱"
+  short_description: "按岗位和范例撰写中文求职信、整理附件，可在腾讯企业邮箱保存、改写和核验草稿"

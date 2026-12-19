@@ -37,7 +37,7 @@
         "verify": "python --version 显示 3.10 或更高版本。",
         "security": "仅从官方站点下载安装包；不为脚本授予管理员权限；不为浏览器内核关闭沙箱。",
         "verified_at": "2026-12-19",
-        "applies_to_version": "1.1.2"
+        "applies_to_version": "1.2.0"
       },
       "degradation": [
         {
@@ -109,7 +109,7 @@
         "verify": "用相同 Python 运行环境检查，确认 Playwright 和对应 Chromium 可用。",
         "security": "使用官方安装包和浏览器沙箱。",
         "verified_at": "2026-12-19",
-        "applies_to_version": "1.1.2"
+        "applies_to_version": "1.2.0"
       },
       "degradation": [
         {
@@ -185,7 +185,7 @@
         "rotate_or_revoke": "过期时在本机扫码更新。需要撤销时在邮箱的账号安全设置中管理已登录设备。",
         "security": "二维码与登录态属于敏感凭据，仅本地保存；不在对话中粘贴 Cookie；不分享 state 文件；文件权限设为仅当前用户可读。",
         "verified_at": "2026-12-19",
-        "applies_to_version": "1.1.2"
+        "applies_to_version": "1.2.0"
       },
       "degradation": [
         {
@@ -237,7 +237,7 @@
         "verify": "设置后可正常打开 https://exmail.qq.com/ 登录页。",
         "security": "代理地址仅本地使用；不把代理凭据写进脚本或对话。",
         "verified_at": "2026-12-19",
-        "applies_to_version": "1.1.2"
+        "applies_to_version": "1.2.0"
       },
       "degradation": [
         {
